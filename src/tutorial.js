@@ -1,6 +1,11 @@
 const TUTORIAL_STORAGE_KEY = 'serverSurvivalTutorialComplete';
 
-const TUTORIAL_STEPS = [
+// Steps are built fresh on every access so tutorial text follows the active
+// locale. The i18n manager dispatches 'localeChanged' when the player switches
+// language; baking the strings once at load would freeze the tutorial in the
+// load-time language.
+function buildTutorialSteps() {
+    return [
     {
         id: 'welcome',
         title: i18n.t('tut_welcome_title'),
@@ -168,7 +173,8 @@ const TUTORIAL_STEPS = [
         position: 'center',
         hint: i18n.t('tut_complete_hint')
     }
-];
+    ];
+}
 
 class Tutorial {
     constructor() {
@@ -194,6 +200,9 @@ class Tutorial {
     setupEventListeners() {
         this.nextBtn?.addEventListener('click', () => this.nextStep());
         this.skipBtn?.addEventListener('click', () => this.skip());
+        window.addEventListener('localeChanged', () => {
+            if (this.isActive) this.showStep();
+        });
     }
 
     isCompleted() {
@@ -223,7 +232,8 @@ class Tutorial {
     }
 
     showStep() {
-        const step = TUTORIAL_STEPS[this.currentStep];
+        const steps = buildTutorialSteps();
+        const step = steps[this.currentStep];
         if (!step) return;
 
         this.titleEl.textContent = step.title;
@@ -233,7 +243,7 @@ class Tutorial {
         if (this.stepContainerEl) {
             this.stepContainerEl.textContent = i18n.t('step_x_of_y', {
                 step: this.currentStep + 1,
-                total: TUTORIAL_STEPS.length
+                total: steps.length
             });
         }
 
@@ -246,7 +256,7 @@ class Tutorial {
 
         if (step.action === 'next' || step.action === 'finish') {
             this.nextBtn.classList.remove('hidden');
-            this.nextBtn.textContent = step.action === 'finish' ? 'Start Playing!' : 'Next';
+            this.nextBtn.textContent = step.action === 'finish' ? i18n.t('tut_start_playing') : i18n.t('next');
         } else {
             this.nextBtn.classList.add('hidden');
         }
@@ -292,7 +302,7 @@ class Tutorial {
 
     renderProgress() {
         this.progressEl.innerHTML = '';
-        TUTORIAL_STEPS.forEach((_, i) => {
+        buildTutorialSteps().forEach((_, i) => {
             const dot = document.createElement('div');
             dot.className = 'w-2 h-2 rounded-full transition-all duration-300';
             if (i < this.currentStep) {
@@ -322,7 +332,8 @@ class Tutorial {
     }
 
     nextStep() {
-        const step = TUTORIAL_STEPS[this.currentStep];
+        const steps = buildTutorialSteps();
+        const step = steps[this.currentStep];
 
         if (step.action === 'finish') {
             this.complete();
@@ -330,20 +341,20 @@ class Tutorial {
         }
 
         this.currentStep++;
-        if (this.currentStep >= TUTORIAL_STEPS.length) {
+        if (this.currentStep >= steps.length) {
             this.complete();
         } else {
             this.popup.classList.add('tutorial-step-change');
             setTimeout(() => this.popup.classList.remove('tutorial-step-change'), 300);
             this.showStep();
-            new Audio('assets/sounds/click-5.mp3').play();
+            STATE?.sound?.playMenuHover();
         }
     }
 
     onAction(actionType, data = {}) {
         if (!this.isActive) return;
 
-        const step = TUTORIAL_STEPS[this.currentStep];
+        const step = buildTutorialSteps()[this.currentStep];
         if (!step) return;
 
         let actionMatches = false;
