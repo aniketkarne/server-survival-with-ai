@@ -56,7 +56,7 @@ Build your architecture using the toolbar. Each service has a cost, capacity, an
 | DB Write       | +$1.20 | +8    | +0.1       |
 | File Upload    | +$1.50 | +10   | +0.1       |
 | Search Query   | +$0.80 | +5    | +0.1       |
-| Attack Blocked | +$0.50 | +10   | -          |
+| Attack Blocked | -$1.00 | +10   | -          |
 | Request Failed | -      | -half | -1         |
 | Req. Throttled | -      | -     | -0.2       |
 | Attack Leaked  | -      | -     | -5         |
