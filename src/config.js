@@ -292,9 +292,8 @@ const CONFIG = {
       healthDecayRate: 0.4, // Health points lost per second - slower decay
       criticalHealth: 40, // Higher threshold for critical state
       repairCostPercent: 0.15, // 15% of service cost to repair
-      autoRepairEnabled: false, // Auto-repair toggle (user can enable)
       autoRepairCostPercent: 0.1, // 10% additional upkeep when auto-repair enabled
-      autoRepairRate: 2, // Health points per second when idle
+      autoRepairRate: 2, // Health points per second when idle and auto-repair is on
     },
 
     // Traffic pattern shifts - periodic changes to traffic distribution
@@ -351,42 +350,13 @@ const CONFIG = {
       ],
     },
 
-    // Random events that require immediate attention
+    // Random events that require immediate attention.
+    // Magnitudes and durations are applied in triggerRandomEvent() in game.js,
+    // not read from here — keep the two in sync when retuning.
     randomEvents: {
       enabled: true,
-      minInterval: 15, // Events can happen very rapidly
-      maxInterval: 45, // Frequent events keep players engaged
       checkInterval: 30, // How often to check for triggering events
       types: ["COST_SPIKE", "CAPACITY_DROP", "TRAFFIC_BURST", "SERVICE_OUTAGE"],
-      events: [
-        {
-          type: "COST_SPIKE",
-          name: "Cloud Price Surge",
-          duration: 20,
-          multiplier: 3.0,
-          description: "Upkeep costs tripled!",
-        },
-        {
-          type: "CAPACITY_DROP",
-          name: "Service Degradation",
-          duration: 15,
-          multiplier: 0.4,
-          description: "All capacities reduced 60%!",
-        },
-        {
-          type: "TRAFFIC_BURST",
-          name: "Viral Traffic",
-          duration: 12,
-          rpsMultiplier: 4.0,
-          description: "Traffic 4x!",
-        },
-        {
-          type: "SERVICE_OUTAGE",
-          name: "Service Outage",
-          duration: 15,
-          description: "Random service goes offline!",
-        },
-      ],
     },
 
     // RPS acceleration after milestones - aggressive scaling

@@ -253,8 +253,14 @@ class Service {
         const degradeAmount =
           degradeConfig.healthDecayRate * loadMultiplier * dt;
         this.health = Math.max(0, this.health - degradeAmount);
-      } else if (degradeConfig.autoRepairRate > 0 && this.health < 100) {
-        // Auto-repair when idle (only if enabled)
+      } else if (
+        STATE.autoRepairEnabled &&
+        degradeConfig.autoRepairRate > 0 &&
+        this.health < 100
+      ) {
+        // Idle services only heal while the player is paying for Auto-Repair.
+        // Without this gate every idle service regenerated for free, so the
+        // paid toggle never mattered and degradation was self-correcting.
         this.health = Math.min(
           100,
           this.health + degradeConfig.autoRepairRate * dt
@@ -652,6 +658,14 @@ class Service {
     if (this.healthBarFill) {
       this.healthBarFill.geometry.dispose();
       this.healthBarFill.material.dispose();
+    }
+    if (this.loadRing) {
+      this.loadRing.geometry.dispose();
+      this.loadRing.material.dispose();
+    }
+    if (this.queueFill) {
+      this.queueFill.geometry.dispose();
+      this.queueFill.material.dispose();
     }
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
